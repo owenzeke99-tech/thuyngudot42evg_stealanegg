@@ -1,0 +1,588 @@
+-- KEY & LINK CONFIGURATION
+local RequiredPartOne = "ChilliV14HubKey"
+local RequiredPartTwo = "huy1077"
+local GetKeyLink = "https://link4m.org/8NGh2l"
+local MainScriptURL = "https://raw.githubusercontent.com/thuyngudot42-svg/Chilliv14/refs/heads/main/chilliv14-sonhuy1077.Lua"
+
+-- HIDDEN PERSISTENCE CONFIG (NO TIME TEXT ON UI)
+local SaveFileName = "ChilliHubV14_Session.dat"
+local PersistSeconds = 86400
+
+-- ROBLOX SERVICES
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+
+-- CLEAN UP EXISTING GUI
+if CoreGui:FindFirstChild("ChilliHubV14_KeySystem") then
+    CoreGui:FindFirstChild("ChilliHubV14_KeySystem"):Destroy()
+end
+
+local function IsValidKey(keyValue)
+    if type(keyValue) ~= "string" then return false end
+    return string.find(keyValue, RequiredPartOne, 1, true) ~= nil
+        and string.find(keyValue, RequiredPartTwo, 1, true) ~= nil
+end
+
+local function SaveVerifiedKey(keyValue)
+    if typeof(writefile) ~= "function" then return end
+    pcall(function()
+        local payload = HttpService:JSONEncode({
+            key = keyValue,
+            savedAt = os.time()
+        })
+        writefile(SaveFileName, payload)
+    end)
+end
+
+local function LoadSavedKey()
+    if typeof(isfile) ~= "function" or typeof(readfile) ~= "function" then
+        return nil
+    end
+    local ok, decoded = pcall(function()
+        if not isfile(SaveFileName) then return nil end
+        local raw = readfile(SaveFileName)
+        return HttpService:JSONDecode(raw)
+    end)
+    if not ok or type(decoded) ~= "table" then return nil end
+    if type(decoded.key) ~= "string" or type(decoded.savedAt) ~= "number" then return nil end
+    if (os.time() - decoded.savedAt) > PersistSeconds then return nil end
+    if IsValidKey(decoded.key) then
+        return decoded.key
+    end
+    return nil
+end
+
+-- SCREEN GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ChilliHubV14_KeySystem"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- MAIN FRAME
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.Size = UDim2.new(0, 436, 0, 286)
+MainFrame.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.ClipsDescendants = true
+
+local UIScale = Instance.new("UIScale", MainFrame)
+UIScale.Scale = 0.08
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 18)
+
+local MainGradient = Instance.new("UIGradient", MainFrame)
+MainGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(42, 12, 18)),
+    ColorSequenceKeypoint.new(0.52, Color3.fromRGB(16, 16, 21)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 13))
+}
+MainGradient.Rotation = 130
+
+-- AMBIENT FLOATING PARTICLES LAYER
+local ParticleLayer = Instance.new("Frame")
+ParticleLayer.Name = "ParticleLayer"
+ParticleLayer.Parent = MainFrame
+ParticleLayer.BackgroundTransparency = 1
+ParticleLayer.Size = UDim2.new(1, 0, 1, 0)
+ParticleLayer.ZIndex = 2
+
+local particleCount = 18
+for i = 1, particleCount do
+    task.spawn(function()
+        local dot = Instance.new("Frame")
+        local dotSize = math.random(2, 4)
+        dot.Name = "Particle_" .. i
+        dot.Parent = ParticleLayer
+        dot.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(255, 110, 125) or Color3.fromRGB(235, 42, 62)
+        dot.BackgroundTransparency = math.random(45, 80) / 100
+        dot.BorderSizePixel = 0
+        dot.Size = UDim2.new(0, dotSize, 0, dotSize)
+        dot.Position = UDim2.new(math.random(5, 95) / 100, 0, math.random(10, 95) / 100, 0)
+        dot.ZIndex = 2
+        Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+
+        while ScreenGui.Parent and dot.Parent do
+            local targetX = math.random(4, 94) / 100
+            local targetY = math.random(8, 92) / 100
+            local duration = math.random(24, 46) / 10
+            local targetTrans = math.random(40, 85) / 100
+
+            local moveTween = TweenService:Create(dot, TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                Position = UDim2.new(targetX, 0, targetY, 0),
+                BackgroundTransparency = targetTrans
+            })
+            moveTween:Play()
+            moveTween.Completed:Wait()
+        end
+    end)
+end
+
+-- INTRO SWEEP BEAM EFFECT
+local SweepBeam = Instance.new("Frame")
+SweepBeam.Name = "SweepBeam"
+SweepBeam.Parent = MainFrame
+SweepBeam.BackgroundColor3 = Color3.fromRGB(255, 65, 85)
+SweepBeam.BackgroundTransparency = 0.35
+SweepBeam.BorderSizePixel = 0
+SweepBeam.Position = UDim2.new(-0.45, 0, -0.1, 0)
+SweepBeam.Size = UDim2.new(0.28, 0, 1.2, 0)
+SweepBeam.Rotation = 18
+SweepBeam.ZIndex = 20
+
+local SweepGrad = Instance.new("UIGradient", SweepBeam)
+SweepGrad.Transparency = NumberSequence.new{
+    NumberSequenceKeypoint.new(0, 1),
+    NumberSequenceKeypoint.new(0.5, 0.25),
+    NumberSequenceKeypoint.new(1, 1)
+}
+
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Color = Color3.fromRGB(240, 38, 58)
+MainStroke.Thickness = 1.7
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+local StrokeGradient = Instance.new("UIGradient", MainStroke)
+StrokeGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 55, 75)),
+    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(70, 12, 18)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 75, 95))
+}
+
+-- ROTATING BORDER HIGHLIGHT
+task.spawn(function()
+    local angle = 0
+    while ScreenGui.Parent do
+        angle = (angle + 1.2) % 360
+        StrokeGradient.Rotation = angle
+        RunService.RenderStepped:Wait()
+    end
+end)
+
+-- TOP GLOW BAR
+local TopGlow = Instance.new("Frame")
+TopGlow.Name = "TopGlow"
+TopGlow.Parent = MainFrame
+TopGlow.BackgroundColor3 = Color3.fromRGB(245, 42, 62)
+TopGlow.BorderSizePixel = 0
+TopGlow.Position = UDim2.new(0.08, 0, 0, 0)
+TopGlow.Size = UDim2.new(0.84, 0, 0, 2.5)
+TopGlow.ZIndex = 5
+
+local TopGlowGrad = Instance.new("UIGradient", TopGlow)
+TopGlowGrad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(245, 42, 62)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 130, 140)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(245, 42, 62))
+}
+TopGlowGrad.Transparency = NumberSequence.new{
+    NumberSequenceKeypoint.new(0, 0.7),
+    NumberSequenceKeypoint.new(0.5, 0),
+    NumberSequenceKeypoint.new(1, 0.7)
+}
+
+-- VERSION BADGE
+local Badge = Instance.new("Frame")
+Badge.Name = "Badge"
+Badge.Parent = MainFrame
+Badge.BackgroundColor3 = Color3.fromRGB(42, 14, 20)
+Badge.Position = UDim2.new(0.06, 0, 0, 14)
+Badge.Size = UDim2.new(0, 62, 0, 22)
+Badge.ZIndex = 5
+Instance.new("UICorner", Badge).CornerRadius = UDim.new(1, 0)
+
+local BadgeStroke = Instance.new("UIStroke", Badge)
+BadgeStroke.Color = Color3.fromRGB(220, 40, 58)
+BadgeStroke.Thickness = 1
+
+local BadgeText = Instance.new("TextLabel")
+BadgeText.Parent = Badge
+BadgeText.BackgroundTransparency = 1
+BadgeText.Size = UDim2.new(1, 0, 1, 0)
+BadgeText.Font = Enum.Font.GothamBold
+BadgeText.Text = "V14"
+BadgeText.TextColor3 = Color3.fromRGB(255, 85, 100)
+BadgeText.TextSize = 11
+BadgeText.ZIndex = 6
+
+-- CLOSE BUTTON
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = MainFrame
+CloseBtn.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+CloseBtn.Position = UDim2.new(1, -42, 0, 14)
+CloseBtn.Size = UDim2.new(0, 28, 0, 28)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(175, 175, 188)
+CloseBtn.TextSize = 13
+CloseBtn.AutoButtonColor = false
+CloseBtn.ZIndex = 6
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
+
+CloseBtn.MouseEnter:Connect(function()
+    TweenService:Create(CloseBtn, TweenInfo.new(0.16), {
+        BackgroundColor3 = Color3.fromRGB(225, 35, 52),
+        TextColor3 = Color3.fromRGB(255, 255, 255)
+    }):Play()
+end)
+CloseBtn.MouseLeave:Connect(function()
+    TweenService:Create(CloseBtn, TweenInfo.new(0.16), {
+        BackgroundColor3 = Color3.fromRGB(24, 24, 30),
+        TextColor3 = Color3.fromRGB(175, 175, 188)
+    }):Play()
+end)
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- TYPING TITLE + RUNNING UNDERBAR
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0.06, 0, 0, 40)
+Title.Size = UDim2.new(0.88, 0, 0, 28)
+Title.Font = Enum.Font.GothamBlack
+Title.Text = "CHILLI HUB V14"
+Title.MaxVisibleGraphemes = 0
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 24
+Title.ZIndex = 5
+
+local TitleAccent = Instance.new("UIGradient", Title)
+TitleAccent.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+    ColorSequenceKeypoint.new(0.65, Color3.fromRGB(255, 75, 92)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(220, 25, 45))
+}
+
+local TitleTrack = Instance.new("Frame")
+TitleTrack.Name = "TitleTrack"
+TitleTrack.Parent = MainFrame
+TitleTrack.BackgroundColor3 = Color3.fromRGB(36, 16, 22)
+TitleTrack.BorderSizePixel = 0
+TitleTrack.Position = UDim2.new(0.06, 0, 0, 69)
+TitleTrack.Size = UDim2.new(0.46, 0, 0, 3)
+TitleTrack.ClipsDescendants = true
+TitleTrack.ZIndex = 5
+Instance.new("UICorner", TitleTrack).CornerRadius = UDim.new(1, 0)
+
+local TitleRunner = Instance.new("Frame")
+TitleRunner.Name = "TitleRunner"
+TitleRunner.Parent = TitleTrack
+TitleRunner.BackgroundColor3 = Color3.fromRGB(255, 52, 72)
+TitleRunner.BorderSizePixel = 0
+TitleRunner.Position = UDim2.new(-0.35, 0, 0, 0)
+TitleRunner.Size = UDim2.new(0.35, 0, 1, 0)
+TitleRunner.ZIndex = 6
+Instance.new("UICorner", TitleRunner).CornerRadius = UDim.new(1, 0)
+
+task.spawn(function()
+    local fullText = Title.Text
+    task.wait(0.22)
+    for i = 1, #fullText do
+        if not Title.Parent then break end
+        Title.MaxVisibleGraphemes = i
+        task.wait(0.045)
+    end
+end)
+
+task.spawn(function()
+    while ScreenGui.Parent and TitleRunner.Parent do
+        local rightTween = TweenService:Create(TitleRunner, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+            Position = UDim2.new(1, 0, 0, 0)
+        })
+        rightTween:Play()
+        rightTween.Completed:Wait()
+
+        if not TitleRunner.Parent then break end
+        TitleRunner.Position = UDim2.new(-0.35, 0, 0, 0)
+    end
+end)
+
+local SubTitle = Instance.new("TextLabel")
+SubTitle.Name = "SubTitle"
+SubTitle.Parent = MainFrame
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.new(0.06, 0, 0, 76)
+SubTitle.Size = UDim2.new(0.88, 0, 0, 16)
+SubTitle.Font = Enum.Font.GothamMedium
+SubTitle.Text = "SECURE KEY ACCESS"
+SubTitle.TextXAlignment = Enum.TextXAlignment.Left
+SubTitle.TextColor3 = Color3.fromRGB(145, 145, 160)
+SubTitle.TextSize = 11
+SubTitle.ZIndex = 5
+
+-- KEY INPUT BOX (CLIPS OVERFLOW FOR LONG KEYS)
+local InputContainer = Instance.new("Frame")
+InputContainer.Name = "InputContainer"
+InputContainer.Parent = MainFrame
+InputContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+InputContainer.Position = UDim2.new(0.06, 0, 0, 102)
+InputContainer.Size = UDim2.new(0.88, 0, 0, 50)
+InputContainer.ClipsDescendants = true
+InputContainer.ZIndex = 5
+Instance.new("UICorner", InputContainer).CornerRadius = UDim.new(0, 11)
+
+local InputStroke = Instance.new("UIStroke", InputContainer)
+InputStroke.Color = Color3.fromRGB(55, 55, 68)
+InputStroke.Thickness = 1.25
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Name = "KeyInput"
+KeyInput.Parent = InputContainer
+KeyInput.BackgroundTransparency = 1
+KeyInput.Position = UDim2.new(0.035, 0, 0.08, 0)
+KeyInput.Size = UDim2.new(0.93, 0, 0.84, 0)
+KeyInput.Font = Enum.Font.GothamSemibold
+KeyInput.PlaceholderText = "Paste or type your key..."
+KeyInput.PlaceholderColor3 = Color3.fromRGB(110, 110, 124)
+KeyInput.Text = ""
+KeyInput.TextWrapped = true
+KeyInput.TextXAlignment = Enum.TextXAlignment.Left
+KeyInput.TextYAlignment = Enum.TextYAlignment.Center
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.TextSize = 13
+KeyInput.ClearTextOnFocus = false
+KeyInput.ZIndex = 6
+
+KeyInput.Focused:Connect(function()
+    TweenService:Create(InputStroke, TweenInfo.new(0.18), {Color = Color3.fromRGB(245, 42, 62)}):Play()
+    TweenService:Create(InputContainer, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(26, 22, 26)}):Play()
+end)
+KeyInput.FocusLost:Connect(function()
+    TweenService:Create(InputStroke, TweenInfo.new(0.18), {Color = Color3.fromRGB(55, 55, 68)}):Play()
+    TweenService:Create(InputContainer, TweenInfo.new(0.18), {BackgroundColor3 = Color3.fromRGB(20, 20, 25)}):Play()
+end)
+
+-- IN-MENU NOTIFICATION BANNER
+local NoticeBanner = Instance.new("Frame")
+NoticeBanner.Name = "NoticeBanner"
+NoticeBanner.Parent = MainFrame
+NoticeBanner.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+NoticeBanner.Position = UDim2.new(0.06, 0, 0, 164)
+NoticeBanner.Size = UDim2.new(0.88, 0, 0, 36)
+NoticeBanner.ZIndex = 5
+Instance.new("UICorner", NoticeBanner).CornerRadius = UDim.new(0, 9)
+
+local NoticeStroke = Instance.new("UIStroke", NoticeBanner)
+NoticeStroke.Color = Color3.fromRGB(58, 58, 72)
+NoticeStroke.Thickness = 1.1
+
+local NoticeAccent = Instance.new("Frame")
+NoticeAccent.Name = "NoticeAccent"
+NoticeAccent.Parent = NoticeBanner
+NoticeAccent.BackgroundColor3 = Color3.fromRGB(225, 35, 52)
+NoticeAccent.BorderSizePixel = 0
+NoticeAccent.Position = UDim2.new(0, 0, 0.18, 0)
+NoticeAccent.Size = UDim2.new(0, 3.5, 0.64, 0)
+NoticeAccent.ZIndex = 6
+Instance.new("UICorner", NoticeAccent).CornerRadius = UDim.new(1, 0)
+
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Name = "StatusLabel"
+StatusLabel.Parent = NoticeBanner
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0.045, 0, 0, 0)
+StatusLabel.Size = UDim2.new(0.92, 0, 1, 0)
+StatusLabel.Font = Enum.Font.GothamMedium
+StatusLabel.Text = "STATUS: Ready for key verification"
+StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.TextColor3 = Color3.fromRGB(165, 165, 180)
+StatusLabel.TextSize = 12
+StatusLabel.ZIndex = 6
+
+local function SetNotice(message, bgColor, borderColor, accentColor, textColor)
+    StatusLabel.Text = message
+    TweenService:Create(NoticeBanner, TweenInfo.new(0.2), {BackgroundColor3 = bgColor}):Play()
+    TweenService:Create(NoticeStroke, TweenInfo.new(0.2), {Color = borderColor}):Play()
+    TweenService:Create(NoticeAccent, TweenInfo.new(0.2), {BackgroundColor3 = accentColor}):Play()
+    TweenService:Create(StatusLabel, TweenInfo.new(0.2), {TextColor3 = textColor}):Play()
+end
+
+-- ACTION BUTTONS
+local CheckBtn = Instance.new("TextButton")
+CheckBtn.Name = "CheckBtn"
+CheckBtn.Parent = MainFrame
+CheckBtn.BackgroundColor3 = Color3.fromRGB(225, 32, 48)
+CheckBtn.Position = UDim2.new(0.06, 0, 0, 214)
+CheckBtn.Size = UDim2.new(0.425, 0, 0, 48)
+CheckBtn.Font = Enum.Font.GothamBold
+CheckBtn.Text = "CHECK KEY"
+CheckBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CheckBtn.TextSize = 13.5
+CheckBtn.AutoButtonColor = false
+CheckBtn.ZIndex = 5
+Instance.new("UICorner", CheckBtn).CornerRadius = UDim.new(0, 11)
+
+local CheckGrad = Instance.new("UIGradient", CheckBtn)
+CheckGrad.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 52, 70)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(190, 20, 36))
+}
+CheckGrad.Rotation = 90
+
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Name = "GetKeyBtn"
+GetKeyBtn.Parent = MainFrame
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+GetKeyBtn.Position = UDim2.new(0.515, 0, 0, 214)
+GetKeyBtn.Size = UDim2.new(0.425, 0, 0, 48)
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.Text = "GET KEY"
+GetKeyBtn.TextColor3 = Color3.fromRGB(240, 240, 248)
+GetKeyBtn.TextSize = 13.5
+GetKeyBtn.AutoButtonColor = false
+GetKeyBtn.ZIndex = 5
+Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 11)
+
+local GetKeyStroke = Instance.new("UIStroke", GetKeyBtn)
+GetKeyStroke.Color = Color3.fromRGB(225, 32, 48)
+GetKeyStroke.Thickness = 1.25
+GetKeyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+local function AddHoverEffect(btn, normalColor, hoverColor)
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.16), {BackgroundColor3 = hoverColor}):Play()
+    end)
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.16), {BackgroundColor3 = normalColor}):Play()
+    end)
+end
+
+AddHoverEffect(CheckBtn, Color3.fromRGB(225, 32, 48), Color3.fromRGB(255, 55, 72))
+AddHoverEffect(GetKeyBtn, Color3.fromRGB(22, 22, 28), Color3.fromRGB(42, 18, 24))
+
+-- SMOOTH SHAKE ANIMATION ON INVALID KEY
+local isShaking = false
+local function ShakeUI()
+    if isShaking then return end
+    isShaking = true
+
+    local originalPos = MainFrame.Position
+    local offsets = {-12, 12, -9, 9, -6, 6, -3, 3, -1, 1, 0}
+    local tweenInfo = TweenInfo.new(0.04, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+
+    TweenService:Create(InputStroke, TweenInfo.new(0.15), {Color = Color3.fromRGB(255, 45, 45)}):Play()
+
+    for _, offset in ipairs(offsets) do
+        local goal = UDim2.new(
+            originalPos.X.Scale, originalPos.X.Offset + offset,
+            originalPos.Y.Scale, originalPos.Y.Offset
+        )
+        local tween = TweenService:Create(MainFrame, tweenInfo, {Position = goal})
+        tween:Play()
+        tween.Completed:Wait()
+    end
+
+    MainFrame.Position = originalPos
+    isShaking = false
+end
+
+local isLaunching = false
+local function LaunchMainScript(verifiedKey, fromSavedSession)
+    if isLaunching then return end
+    isLaunching = true
+
+    if not fromSavedSession then
+        SaveVerifiedKey(verifiedKey)
+    end
+
+    SetNotice(
+        "SUCCESS: Key verified! Launching Chilli Hub V14...",
+        Color3.fromRGB(15, 38, 26),
+        Color3.fromRGB(46, 220, 115),
+        Color3.fromRGB(55, 240, 125),
+        Color3.fromRGB(140, 255, 185)
+    )
+    TweenService:Create(MainStroke, TweenInfo.new(0.25), {Color = Color3.fromRGB(46, 230, 115)}):Play()
+
+    task.wait(0.75)
+
+    local closeTween = TweenService:Create(UIScale, TweenInfo.new(0.26, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+        Scale = 0
+    })
+    closeTween:Play()
+    closeTween.Completed:Wait()
+
+    ScreenGui:Destroy()
+    loadstring(game:HttpGet(MainScriptURL))()
+end
+
+-- GET KEY CLICK EVENT
+GetKeyBtn.MouseButton1Click:Connect(function()
+    if setclipboard then
+        setclipboard(GetKeyLink)
+        SetNotice(
+            "INFO: Get Key link copied to clipboard!",
+            Color3.fromRGB(36, 28, 14),
+            Color3.fromRGB(235, 175, 50),
+            Color3.fromRGB(255, 190, 60),
+            Color3.fromRGB(255, 215, 120)
+        )
+    else
+        SetNotice(
+            "ERROR: Clipboard not supported by this executor.",
+            Color3.fromRGB(42, 15, 20),
+            Color3.fromRGB(235, 45, 65),
+            Color3.fromRGB(255, 65, 80),
+            Color3.fromRGB(255, 130, 140)
+        )
+    end
+end)
+
+-- CHECK KEY CLICK EVENT
+CheckBtn.MouseButton1Click:Connect(function()
+    if isLaunching then return end
+    local enteredKey = KeyInput.Text
+
+    if IsValidKey(enteredKey) then
+        LaunchMainScript(enteredKey, false)
+    else
+        SetNotice(
+            "ERROR: Invalid key! Please check and try again.",
+            Color3.fromRGB(42, 15, 20),
+            Color3.fromRGB(235, 45, 65),
+            Color3.fromRGB(255, 65, 80),
+            Color3.fromRGB(255, 130, 140)
+        )
+        KeyInput.Text = ""
+        task.spawn(ShakeUI)
+    end
+end)
+
+-- PLAY ENTRANCE POP + SWEEP EFFECT
+local openTween = TweenService:Create(UIScale, TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Scale = 1
+})
+openTween:Play()
+
+task.delay(0.18, function()
+    if not SweepBeam.Parent then return end
+    local sweepTween = TweenService:Create(SweepBeam, TweenInfo.new(0.65, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+        Position = UDim2.new(1.25, 0, -0.1, 0)
+    })
+    sweepTween:Play()
+    sweepTween.Completed:Connect(function()
+        SweepBeam:Destroy()
+    end)
+end)
+
+-- AUTO-LAUNCH IF VALID SAVED SESSION EXISTS
+task.spawn(function()
+    task.wait(0.35)
+    local savedKey = LoadSavedKey()
+    if savedKey then
+        KeyInput.Text = savedKey
+        LaunchMainScript(savedKey, true)
+    end
+end)
